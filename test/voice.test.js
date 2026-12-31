@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { EventEmitter, once } from 'node:events';
 import { join } from 'node:path';
-import { setTimeout as wait } from 'node:timers/promises';
 import { test } from 'node:test';
+import { entersState } from '@discordjs/voice';
 import { createVoice, openAudio } from '../src/voice.js';
 
 const ding = join(import.meta.dirname, '../sounds/ding.ogg');
@@ -52,17 +52,16 @@ test('a sound interrupts the music, the music goes on, and the bot leaves after 
   const { voice, connections } = setup({ idleMs: 100 });
   assert.equal(await voice.playMusic(channel('a'), melody), true);
   assert.equal(await voice.playMusic(channel('a'), ding), false);
-  await wait(300);
-  await voice.playSound(channel('a'), ding);
   const [connection] = connections;
-  const [music, sound] = connection.players;
+  const [music] = connection.players;
+  await entersState(music, 'playing', 10_000);
+  await voice.playSound(channel('a'), ding);
+  const sound = connection.players[1];
   assert.notEqual(music, sound);
-  await wait(300);
-  assert.deepEqual([music.state.status, sound.state.status], ['autopaused', 'playing']);
+  await Promise.all([entersState(music, 'autopaused', 10_000), entersState(sound, 'playing', 10_000)]);
   await assert.rejects(voice.playSound(channel('b'), ding), /already playing in <#a>/);
-  await once(sound, 'idle');
-  await wait(100);
-  assert.equal(music.state.status, 'playing');
+  await entersState(sound, 'idle', 10_000);
+  await entersState(music, 'playing', 10_000);
   music.stop(true); // next song from the queue, then quiet
   await once(connection, 'destroyed');
   assert.ok(connection.packets.length > 100);
@@ -71,8 +70,7 @@ test('a sound interrupts the music, the music goes on, and the bot leaves after 
 test('a broken file does not crash the bot, an empty channel makes it leave', async () => {
   const { voice, connections } = setup({ idleMs: 60_000 });
   await voice.playSound(channel('a'), join(import.meta.dirname, '../package.json'));
-  await wait(300);
-  assert.equal(connections[0].players[0].state.status, 'idle');
+  await entersState(connections[0].players[0], 'idle', 10_000);
   const guild = (states) => ({ voiceStates: { cache: states } });
   voice.leaveIfAlone(guild([{ channelId: 'a', member: { user: { bot: false } } }]));
   assert.equal(connections[0].state.status, 'ready');
