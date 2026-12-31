@@ -1,0 +1,8 @@
+node_modules/
+.env
+# Eigene Töne bleiben auf dem Rechner, nur die Testtöne liegen im Repository.
+sounds/*
+!sounds/ding.ogg
+!sounds/laser.ogg
+music/*
+!music/test-melody.ogg
