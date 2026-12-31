@@ -1,0 +1,20 @@
+#cloud-config
+# In das Feld „Cloud config“ beim Anlegen des Servers einfügen. Nur die beiden Zeilen mit HIER ändern.
+package_update: true
+packages: [nodejs, npm, ffmpeg, git]
+write_files:
+  - path: /etc/discord-bot.env
+    permissions: '0600'
+    content: |
+      DISCORD_TOKEN=HIER_DEN_BOT_TOKEN
+      ANTHROPIC_API_KEY=HIER_DEN_CLAUDE_SCHLUESSEL_ODER_LEER
+  - path: /etc/cron.d/discord-bot
+    content: |
+      PATH=/usr/sbin:/usr/bin:/sbin:/bin
+      */10 * * * * root /opt/discord-bot/server/update.sh
+runcmd:
+  - useradd --system discordbot
+  - git clone -q https://github.com/seofessionals-3js/swanys-doombot /opt/discord-bot
+  - cd /opt/discord-bot && npm ci --omit=dev --no-fund --no-audit
+  - cp /opt/discord-bot/discord-bot.service /etc/systemd/system/
+  - systemctl enable --now discord-bot

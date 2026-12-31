@@ -66,26 +66,15 @@ Rechenleistung. Ist der Rechner aus oder im Ruhezustand, ist auch der Bot aus.
 
 ## Dauerhaft auf einem kleinen Server
 
-Für einen Server mit Ubuntu 26.04, der kleinste reicht. Den Bot dann nicht mehr zusätzlich auf dem Rechner starten,
-sonst antwortet er doppelt. `SERVER` durch die Adresse ersetzen.
+Läuft Tag und Nacht, auch wenn der eigene Rechner aus ist. Den Bot dann nicht zusätzlich auf dem Rechner starten, sonst
+antwortet er doppelt.
 
-Auf dem Rechner, im Ordner über `discord-bot`:
+1. Bei Hetzner einen neuen Server anlegen: Ubuntu 26.04, der kleinste reicht.
+2. Den Text aus `server/cloud-init.yaml` in das Feld „Cloud config“ einfügen und die zwei Zeilen mit `HIER` ausfüllen.
+3. Server erstellen. Er richtet sich selbst ein, der Bot meldet sich nach ein paar Minuten in Discord an.
 
-```
-scp -r discord-bot root@SERVER:/opt/
-```
-
-Auf dem Server:
-
-```
-apt update && apt install -y nodejs npm ffmpeg
-cd /opt/discord-bot && rm -rf node_modules && npm ci --omit=dev
-useradd --system discordbot
-chown root:discordbot .env && chmod 640 .env
-cp discord-bot.service /etc/systemd/system/ && systemctl enable --now discord-bot
-```
-
-Ab dann startet er von selbst, auch nach einem Neustart des Servers. Meldungen ansehen: `journalctl -u discord-bot -n 50`.
+Neue Fassungen und neue Töne holt er sich alle 10 Minuten selbst vom Zweig `main`. Der Token steht nur auf dem Server in
+`/etc/discord-bot.env` und in der Einrichtung bei Hetzner, nie auf GitHub. Meldungen ansehen: `journalctl -u discord-bot -n 50`.
 
 ## Rechte in Discord
 

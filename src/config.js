@@ -1,10 +1,21 @@
 const DISCORD_ID = /^\d{17,20}$/;
 
+/** Finds the one server the bot works on. Without GUILD_ID that is the only server it was invited to. */
+export function pickGuild(guilds, guildId) {
+  if (guildId) {
+    if (!guilds.has(guildId)) throw new Error('Der Bot ist nicht auf dem Server aus GUILD_ID. Bitte ID prüfen oder den Bot einladen.');
+    return guilds.get(guildId);
+  }
+  if (guilds.size !== 1) throw new Error(`Der Bot ist auf ${guilds.size} Servern. ${guilds.size ? 'Bitte GUILD_ID eintragen.' : 'Bitte erst einladen.'}`);
+  return guilds.values().next().value;
+}
+
 /** Reads the settings. `errors` stop the start, `notes` name the parts that stay off. Values are never repeated. */
 export function readConfig(env, hasFfmpeg) {
   const errors = [];
   const notes = [];
-  const get = (name) => env[name]?.trim() || undefined;
+  // „HIER_…“ is the text of the template that nobody has replaced yet.
+  const get = (name) => env[name]?.trim().replace(/^HIER_.*/, '') || undefined;
 
   const secret = (name) => {
     const value = get(name);
@@ -34,7 +45,6 @@ export function readConfig(env, hasFfmpeg) {
     sound: hasFfmpeg,
   };
   if (!config.token) errors.push('DISCORD_TOKEN fehlt. Ohne Token kann sich der Bot nicht anmelden.');
-  if (!config.guildId) errors.push('GUILD_ID fehlt. Der Bot arbeitet nur auf diesem einen Server.');
   if (!config.anthropicKey) notes.push('ANTHROPIC_API_KEY fehlt: Der Bot läuft ohne /ask.');
   else if (!config.chatThreadId) notes.push('CHAT_THREAD_ID fehlt: Der Bot antwortet nur auf /ask, nicht auf Erwähnungen.');
   if (!hasFfmpeg) notes.push('ffmpeg fehlt: Der Bot läuft ohne Soundboard und Musik.');

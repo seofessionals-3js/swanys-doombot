@@ -5,7 +5,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { Client, Events, GatewayIntentBits } from 'discord.js';
 import { createAsk } from './src/ask.js';
 import { createBot } from './src/bot.js';
-import { readConfig } from './src/config.js';
+import { pickGuild, readConfig } from './src/config.js';
 import { logError } from './src/rules.js';
 import { createStatus } from './src/status.js';
 import { createVoice } from './src/voice.js';
@@ -44,8 +44,8 @@ client.on(Events.VoiceStateUpdate, (_, state) => voice?.leaveIfAlone(state.guild
 
 client.once(Events.ClientReady, async () => {
   try {
-    const guild = client.guilds.cache.get(config.guildId);
-    if (!guild) throw new Error('Der Bot ist nicht auf dem Server aus GUILD_ID. Bitte ID prüfen oder den Bot einladen.');
+    const guild = pickGuild(client.guilds.cache, config.guildId);
+    config.guildId = guild.id;
     await guild.commands.set(bot.commands);
     if (ask && config.chatThreadId && !(await client.channels.fetch(config.chatThreadId).catch(() => null)))
       console.warn('Hinweis: Den Thread aus CHAT_THREAD_ID sieht der Bot nicht. Bitte ID und Rechte prüfen.');

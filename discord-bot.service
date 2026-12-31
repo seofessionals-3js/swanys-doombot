@@ -6,6 +6,7 @@ After=network-online.target
 [Service]
 User=discordbot
 WorkingDirectory=/opt/discord-bot
+EnvironmentFile=-/etc/discord-bot.env
 ExecStart=/usr/bin/node index.js
 Restart=always
 # Nicht schneller: Discord sperrt den Token nach zu vielen Anmeldungen am Tag.
