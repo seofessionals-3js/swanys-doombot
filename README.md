@@ -64,17 +64,18 @@ Die Fragen gehen an Anthropic. Die KI kennt nichts aus dem Internet und weiß ni
 Windows 10 oder 11 und eine normale Internetverbindung. Der Bot braucht wenig Arbeitsspeicher (rund 120 MB) und kaum
 Rechenleistung. Ist der Rechner aus oder im Ruhezustand, ist auch der Bot aus.
 
-## Dauerhaft auf einem kleinen Server
+## Dauerhaft auf einem Server
 
 Läuft Tag und Nacht, auch wenn der eigene Rechner aus ist. Den Bot dann nicht zusätzlich auf dem Rechner starten, sonst
-antwortet er doppelt.
+antwortet er doppelt. Der Server braucht Docker und Git. Als root:
 
-1. Bei Hetzner einen neuen Server anlegen: Ubuntu 26.04, der kleinste reicht.
-2. Den Text aus `server/cloud-init.yaml` in das Feld „Cloud config“ einfügen und die zwei Zeilen mit `HIER` ausfüllen.
-3. Server erstellen. Er richtet sich selbst ein, der Bot meldet sich nach ein paar Minuten in Discord an.
+```
+curl -fsSL https://raw.githubusercontent.com/seofessionals-3js/swanys-doombot/main/server/bot.sh -o b && bash b
+```
 
-Neue Fassungen und neue Töne holt er sich alle 10 Minuten selbst vom Zweig `main`. Der Token steht nur auf dem Server in
-`/etc/discord-bot.env` und in der Einrichtung bei Hetzner, nie auf GitHub. Meldungen ansehen: `journalctl -u discord-bot -n 50`.
+Das fragt einmal nach dem Bot-Token und dem Claude-Schlüssel (nur auf dem Server gespeichert, `/etc/swanys-doombot.env`).
+Der Bot läuft in einem eigenen Behälter mit höchstens 512 MB Arbeitsspeicher, getrennt von allem anderen. Neue Fassungen und
+Töne holt er sich alle 10 Minuten von GitHub. Meldungen ansehen: `docker logs --tail 50 swanys-doombot`.
 
 ## Rechte in Discord
 
