@@ -6,7 +6,7 @@ und zeigt, was bei `bee-hive-oss` auf GitHub wartet.
 | Befehl | Was passiert |
 |---|---|
 | `/ask` | Beantwortet eine Frage mit der KI Claude |
-| `@Bot Frage` im Chat-Thread | Dasselbe als Gespräch. Der Bot kennt die letzten 6 Nachrichten daraus |
+| `@Bot Frage` in `#ask-the-bot` oder im Chat-Thread | Dasselbe als Gespräch. Der Bot kennt die letzten 6 Nachrichten daraus |
 | `/status` | Offene Issues und Pull Requests ohne `accepted` oder `ok-to-test`, fehlgeschlagene Prüfungen, in den letzten 24 Stunden Übernommenes. Mit `repo` nur ein Projekt |
 | `/sounds` | Zeigt die Töne aus dem Ordner `sounds` als Knöpfe |
 | `/play` | Spielt ein Stück aus dem Ordner `music`. Läuft schon eins, kommt es in die Warteschlange |

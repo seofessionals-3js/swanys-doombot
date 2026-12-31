@@ -75,5 +75,6 @@ test('the chat thread answers only people who mention the bot there', async () =
   };
   assert.deepEqual(await send(), ['one', 't|u|why?']);
   assert.match((await send({ content: '<@42>' }))[0], /Mention me/);
+  assert.equal((await send({ channelId: 'x', channel: { name: 'ask-the-bot', send: async () => {}, sendTyping: async () => {} } }))[0], 'one');
   for (const ignored of [{ channelId: 'x' }, { author: { id: 'b', bot: true } }, { webhookId: '1' }, { mentions: { users: new Map() } }]) assert.deepEqual(await send(ignored), []);
 });

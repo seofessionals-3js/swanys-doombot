@@ -4,6 +4,7 @@ import { audioTitle, findAudio, listAudio, matchAudio, soundId, soundPage } from
 import { logError } from './rules.js';
 import { Notice } from './voice.js';
 
+const CHAT_CHANNEL = 'ask-the-bot';
 const MAX_QUESTION = 1000;
 const text = (name, description, more) => ({ type: ApplicationCommandOptionType.String, name, description, ...more });
 
@@ -84,10 +85,11 @@ export function createBot({ config, status, ask, voice, folder }) {
     }
   }
 
-  /** Answers messages that mention the bot in the chat thread. Discord sends their text without a privileged intent. */
+  /** Answers messages that mention the bot in the chat thread or in #ask-the-bot. Discord sends their text without a privileged intent. */
   async function onMessage(message) {
     const me = message.client.user.id;
-    if (!ask || message.channelId !== config.chatThreadId || message.author.bot || message.webhookId || !message.mentions.users.has(me)) return;
+    const here = message.channelId === config.chatThreadId || message.channel.name === CHAT_CHANNEL;
+    if (!ask || !here || message.author.bot || message.webhookId || !message.mentions.users.has(me)) return;
     try {
       const question = message.content.replaceAll(`<@${me}>`, '').trim().slice(0, MAX_QUESTION).toWellFormed();
       if (!question) return void (await message.reply('Hi! Mention me together with your question.'));
