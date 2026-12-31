@@ -7,9 +7,11 @@ und zeigt, was bei `bee-hive-oss` auf GitHub wartet.
 |---|---|
 | `/ask` | Beantwortet eine Frage mit der KI Claude |
 | von selbst | Alle 5 Minuten: neue und übernommene Pull Requests im `updates`-Kanal des Projekts, neue „good first issues“, freitags ab 18:15 der Wochenrückblick |
+| von selbst | Fortschrittskarte in `progress`, stündlich aus den Testzahlen der README-Dateien |
 | von selbst | Begrüßt neue Mitglieder; Knöpfe in `pick-your-projects` geben und nehmen die 🔔-Rollen |
 | `@Bot Frage` in `#ask-the-bot` oder im Chat-Thread | Dasselbe als Gespräch. Der Bot kennt die letzten 6 Nachrichten daraus |
 | `/status` | Offene Issues und Pull Requests ohne `accepted` oder `ok-to-test`, fehlgeschlagene Prüfungen, in den letzten 24 Stunden Übernommenes. Mit `repo` nur ein Projekt |
+| `/project` | Erklärt ein Projekt in einfachen Worten (auf Deutsch, wenn Discord auf Deutsch steht) und zeigt, was offen ist. Die Antwort sieht nur, wer fragt |
 | `/sounds` | Zeigt die Töne aus dem Ordner `sounds` als Knöpfe |
 | `/play` | Spielt ein Stück aus dem Ordner `music`. Läuft schon eins, kommt es in die Warteschlange |
 | `/stop` | Hält an und verlässt den Sprachkanal |

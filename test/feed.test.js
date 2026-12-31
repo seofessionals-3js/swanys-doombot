@@ -46,3 +46,24 @@ test('tells each pull request once, also after a restart', async () => {
   assert.ok(!sent.slice(before).some(([name]) => name.endsWith('-updates')));
   assert.equal(sent.filter(([, value]) => JSON.stringify(value).includes('week in the hive')).length, 1);
 });
+
+test('the progress card is edited in place', async () => {
+  let body = '# Progress 1';
+  let time = T;
+  const old = {};
+  const edits = [];
+  const { guild, sent } = fakeGuild(['progress'], old);
+  const feed = createFeed({ search: search([]), now: () => time, progress: async () => body });
+  await feed(guild);
+  assert.equal(sent.length, 1);
+  const place = guild.channels.cache[0];
+  place.messages.fetch = async () => new Map([[0, { author: { id: 'me' }, createdTimestamp: T, components: old.progress[0], edit: async (value) => edits.push(value) }]]);
+  time += 3_600_000;
+  await feed(guild);
+  body = '# Progress 2';
+  await feed(guild);
+  assert.equal(edits.length, 0);
+  time += 3_600_000;
+  await feed(guild);
+  assert.deepEqual([sent.length, edits.length], [1, 1]);
+});

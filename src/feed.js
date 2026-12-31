@@ -4,6 +4,7 @@ import { isPrivateTopic, logError } from './rules.js';
 const IMAGES = 'https://raw.githubusercontent.com/seofessionals-3js/swanys-doombot/media/';
 const REPOS = 'https://github.com/bee-hive-oss';
 const OVERLAP_MS = 10 * 60_000; // GitHub's search can lag behind, double hits are dropped by `seen`
+const HOUR_MS = 60 * 60_000;
 const DAY_MS = 24 * 60 * 60_000;
 const MAX_LINES = 10;
 export const ROLE_PREFIX = '🔔 ';
@@ -54,10 +55,11 @@ const EVENTS = [
 ];
 
 /** Posts new and merged pull requests, good first issues and the Friday review. Reads GitHub without a login. */
-export function createFeed({ search = searchGitHub, now = Date.now } = {}) {
+export function createFeed({ search = searchGitHub, now = Date.now, progress = async () => '' } = {}) {
   const seen = new Set();
   let since;
   let running = false;
+  let progressAt = 0;
 
   const channel = (guild, name) => guild.channels.cache.find((entry) => plainName(entry) === name && entry.isSendable());
 
@@ -140,12 +142,25 @@ export function createFeed({ search = searchGitHub, now = Date.now } = {}) {
     }));
   }
 
+  /** One card in #progress, edited in place, so it always stays at the top. */
+  async function progressCard(guild) {
+    const place = channel(guild, 'progress');
+    if (!place || now() - progressAt < HOUR_MS) return;
+    const body = await progress();
+    if (!body) return;
+    const [mine] = (await ownMessages(place)).filter((message) => message.components.length);
+    const message = card({ image: 'progress', body });
+    if (!mine) await place.send(message);
+    else if (!JSON.stringify(mine.components).includes(JSON.stringify(body))) await mine.edit(message);
+    progressAt = now();
+  }
+
   return async (guild) => {
     if (running) return;
     running = true;
     try {
       if (!since) await start(guild);
-      for (const part of [pullRequests, firstIssues, weekly]) await part(guild).catch((error) => logError(`Neuigkeiten (${part.name})`, error));
+      for (const part of [pullRequests, firstIssues, weekly, progressCard]) await part(guild).catch((error) => logError(`Neuigkeiten (${part.name})`, error));
     } catch (error) {
       logError('Neuigkeiten', error);
     } finally {

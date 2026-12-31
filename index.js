@@ -7,6 +7,7 @@ import { createAsk } from './src/ask.js';
 import { createBot } from './src/bot.js';
 import { pickGuild, readConfig } from './src/config.js';
 import { createFeed } from './src/feed.js';
+import { createProject, progressText } from './src/projects.js';
 import { logError } from './src/rules.js';
 import { createStatus } from './src/status.js';
 import { createVoice } from './src/voice.js';
@@ -27,9 +28,9 @@ const voice = config.sound ? createVoice() : undefined;
 const ask = config.anthropicKey
   ? createAsk({ ...config, client: new Anthropic({ apiKey: config.anthropicKey, timeout: 30_000, maxRetries: 1 }) })
   : undefined;
-const bot = createBot({ config, status: createStatus(), ask, voice, folder });
+const bot = createBot({ config, status: createStatus(), project: createProject(), ask, voice, folder });
 
-const feed = createFeed();
+const feed = createFeed({ progress: progressText });
 const FEED_MS = 5 * 60_000;
 
 const client = new Client({

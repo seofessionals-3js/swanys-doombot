@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { ApplicationCommandOptionType, escapeMarkdown, MessageFlags, MessageType } from 'discord.js';
 import { audioTitle, findAudio, listAudio, matchAudio, soundId, soundPage } from './files.js';
 import { card, plainName, ROLE_PREFIX } from './feed.js';
+import { PROJECTS } from './projects.js';
 import { logError } from './rules.js';
 import { Notice } from './voice.js';
 
@@ -10,12 +11,13 @@ const MAX_QUESTION = 1000;
 const text = (name, description, more) => ({ type: ApplicationCommandOptionType.String, name, description, ...more });
 
 /** Connects Discord events with the parts. `ask` and `voice` are undefined when they are switched off. */
-export function createBot({ config, status, ask, voice, folder }) {
+export function createBot({ config, status, project, ask, voice, folder }) {
   const sounds = join(folder, 'sounds');
   const music = join(folder, 'music');
 
   const commands = [
     { name: 'status', description: 'Show what is waiting in bee-hive-oss', options: [text('repo', 'Only this project, e.g. darkcomb', { maxLength: 100 })] },
+    { name: 'project', description: 'What is this project? Explained in plain words', options: [text('name', 'Project', { required: true, choices: PROJECTS.map(({ key, name }) => ({ name, value: key })) })] },
   ];
   if (ask) commands.push({ name: 'ask', description: 'Ask the AI a question', options: [text('question', 'Your question', { required: true, maxLength: MAX_QUESTION })] });
   if (voice)
@@ -35,6 +37,10 @@ export function createBot({ config, status, ask, voice, folder }) {
     async status(interaction) {
       await interaction.deferReply();
       await interaction.editReply(await status(interaction.options.getString('repo')?.trim()));
+    },
+    async project(interaction) {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      await interaction.editReply(await project(interaction.options.getString('name'), interaction.locale === 'de'));
     },
     async ask(interaction) {
       await interaction.deferReply();

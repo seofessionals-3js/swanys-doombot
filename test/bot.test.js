@@ -34,8 +34,8 @@ async function run(bot, kind, fields) {
 
 test('commands disappear with the parts that are switched off', () => {
   const names = (more) => setup(more).bot.commands.map((command) => command.name);
-  assert.deepEqual(names(), ['status', 'ask', 'sounds', 'play', 'stop']);
-  assert.deepEqual(names({ ask: undefined, voice: undefined }), ['status']);
+  assert.deepEqual(names(), ['status', 'project', 'ask', 'sounds', 'play', 'stop']);
+  assert.deepEqual(names({ ask: undefined, voice: undefined }), ['status', 'project']);
 });
 
 test('commands and buttons do their job', async () => {
