@@ -87,7 +87,13 @@ export function createProject({ search = searchGitHub, now = Date.now } = {}) {
   };
 }
 
-const bar = (done, all) => '█'.repeat(done === all ? 10 : Math.min(9, Math.floor((done / all) * 10))).padEnd(10, '░');
+const STEPS = 8;
+/** Full only when every test passes, and at least one square as soon as something works. */
+const bar = (done, all) => {
+  if (done === all) return '🟩'.repeat(STEPS);
+  const filled = done ? Math.min(STEPS - 1, Math.max(1, Math.floor((done / all) * STEPS))) : 0;
+  return '🟨'.repeat(filled) + '⬛'.repeat(STEPS - filled);
+};
 
 /** Reads the official test results from the badge at the top of each README. */
 export async function progressText(fetch = globalThis.fetch) {
@@ -98,8 +104,8 @@ export async function progressText(fetch = globalThis.fetch) {
     return { repo, done: Number(done), all: Number(all) };
   }));
   const sum = (field) => rows.reduce((total, row) => total + row[field], 0);
-  const lines = rows.map(({ repo, done, all }) => `${bar(done, all)} ${repo.padEnd(9)} ${`${done}/${all}`.padStart(7)}`);
+  const lines = rows.map(({ repo, done, all }) => `${bar(done, all)} **${repo}** ${done} of ${all}`);
   return '# Progress\n### 🦀 Rust ports\nHow many of the original tool\'s own tests our version passes:\n'
-    + `\`\`\`\n${lines.join('\n')}\n\`\`\`\n**${sum('done')} of ${sum('all')}** tests pass. patch-rs is done: the original also gets 47 of 49.\n\n### Everything else\n`
+    + `${lines.join('\n')}\n\n**${sum('done')} of ${sum('all')}** tests pass. patch-rs is done: the original also gets 47 of 49.\n\n### Everything else\n`
     + PROJECTS.filter((entry) => entry.key !== 'rust-ports').map((entry) => `${entry.emoji} **${entry.name}** ${entry.state}`).join('\n');
 }

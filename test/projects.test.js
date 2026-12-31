@@ -25,8 +25,9 @@ test('GitHub down: the explanation still comes', async () => {
 test('the progress card uses the README badges and never guesses', async () => {
   const badge = (done, all) => async () => new Response(`[![x](https://img.shields.io/badge/official_suite-${done}%2F${all}-yellow)`);
   const text = await progressText(badge(47, 49));
-  assert.match(text, /█{9}░ ed-rs {7}47\/49/);
-  assert.match(await progressText(badge(49, 49)), /█{10} ed-rs/);
+  assert.match(text, /🟨🟨🟨🟨🟨🟨🟨⬛ \*\*ed-rs\*\* 47 of 49/);
+  assert.match(await progressText(badge(49, 49)), /🟩🟩🟩🟩🟩🟩🟩🟩 \*\*ed-rs/);
+  assert.match(await progressText(badge(0, 9)), /⬛⬛⬛⬛⬛⬛⬛⬛ \*\*ed-rs/);
   assert.ok(text.length < 3900 && PROJECTS.length === 12);
   await assert.rejects(progressText(async () => new Response('no badge')));
 });
