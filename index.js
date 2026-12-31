@@ -33,6 +33,11 @@ const client = new Client({
   allowedMentions: { parse: [], repliedUser: false }, // the bot never pings anyone
 });
 client.on(Events.Error, (error) => logError('Discord', error));
+// After a network problem discord.js reconnects by itself. This is for good, and the bot would end without a word.
+client.on(Events.ShardDisconnect, ({ code }) => {
+  console.error(`Discord hat den Bot abgemeldet (Code ${code}). ${code === 4004 ? 'Der Token gilt nicht mehr. Bitte den neuen in .env eintragen.' : 'Bitte neu starten.'}`);
+  process.exit(1);
+});
 client.on(Events.InteractionCreate, bot.onInteraction);
 client.on(Events.MessageCreate, bot.onMessage);
 client.on(Events.VoiceStateUpdate, (_, state) => voice?.leaveIfAlone(state.guild));

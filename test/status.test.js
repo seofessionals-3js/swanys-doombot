@@ -53,6 +53,15 @@ test('stays below 2000 characters and says how much is missing', async () => {
   assert.ok(text.endsWith(`… and ${60 - shown} more on GitHub.`));
 });
 
+test('a list cut off by GitHub never reads as nothing waiting', async () => {
+  const items = Array.from({ length: 100 }, (_, i) => item('tar-rs', i, `Fix ${i}`));
+  const status = createStatus({ fetch: async () => Response.json({ total_count: 180, items }) });
+  const text = await status('sed-rs');
+  assert.match(text, /only a part of the list/);
+  assert.match(text, /Nothing found for `sed-rs` in that part/);
+  assert.match(await status(), /… and at least \d+ more on GitHub\.$/);
+});
+
 test('an outage gives a clear message and is not remembered', async () => {
   let up = false;
   const fetch = async () => (up ? Response.json({ items: [] }) : new Response('rate limit', { status: 403 }));
