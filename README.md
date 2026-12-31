@@ -6,6 +6,8 @@ und zeigt, was bei `bee-hive-oss` auf GitHub wartet.
 | Befehl | Was passiert |
 |---|---|
 | `/ask` | Beantwortet eine Frage mit der KI Claude |
+| von selbst | Alle 5 Minuten: neue und übernommene Pull Requests im `updates`-Kanal des Projekts, neue „good first issues“, freitags ab 18:15 der Wochenrückblick |
+| von selbst | Begrüßt neue Mitglieder; Knöpfe in `pick-your-projects` geben und nehmen die 🔔-Rollen |
 | `@Bot Frage` in `#ask-the-bot` oder im Chat-Thread | Dasselbe als Gespräch. Der Bot kennt die letzten 6 Nachrichten daraus |
 | `/status` | Offene Issues und Pull Requests ohne `accepted` oder `ok-to-test`, fehlgeschlagene Prüfungen, in den letzten 24 Stunden Übernommenes. Mit `repo` nur ein Projekt |
 | `/sounds` | Zeigt die Töne aus dem Ordner `sounds` als Knöpfe |
@@ -79,7 +81,7 @@ Töne holt er sich alle 10 Minuten von GitHub. Meldungen ansehen: `docker logs -
 
 ## Rechte in Discord
 
-Der Bot braucht View Channels, Send Messages in Threads, Read Message History, Connect und Speak. Die Einladung enthält
+Der Bot braucht Manage Roles (für die 🔔-Rollen), View Channels, Send Messages in Threads, Read Message History, Connect und Speak. Die Einladung enthält
 dazu Send Messages, Embed Links und Attach Files. Private Threads und private Sprachkanäle sieht er erst, wenn man ihn
 dort hinzufügt. Besondere Freigaben („Privileged Gateway Intents“) sind nicht nötig: Discord liefert den Text von
 Nachrichten, die den Bot erwähnen, [auch so](https://docs.discord.com/developers/gateway/you-might-not-need-a-privileged-intent).

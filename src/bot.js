@@ -1,6 +1,7 @@
 import { join } from 'node:path';
-import { ApplicationCommandOptionType, escapeMarkdown, MessageFlags } from 'discord.js';
+import { ApplicationCommandOptionType, escapeMarkdown, MessageFlags, MessageType } from 'discord.js';
 import { audioTitle, findAudio, listAudio, matchAudio, soundId, soundPage } from './files.js';
+import { card, plainName, ROLE_PREFIX } from './feed.js';
 import { logError } from './rules.js';
 import { Notice } from './voice.js';
 
@@ -56,7 +57,19 @@ export function createBot({ config, status, ask, voice, folder }) {
     },
   };
 
+  /** Notification roles only: the name must carry the prefix, so no other role can ever be handed out. */
+  async function toggleRole(interaction) {
+    const role = interaction.guild.roles.cache.get(interaction.customId.slice(5));
+    if (!role?.name.startsWith(ROLE_PREFIX)) throw new Notice('This role is gone.');
+    const has = interaction.member.roles.cache.has(role.id);
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    await interaction.member.roles[has ? 'remove' : 'add'](role);
+    const name = role.name.slice(ROLE_PREFIX.length);
+    await interaction.editReply(has ? `Done, no more pings for **${name}**.` : `You will be pinged for **${name}**. Press again to stop.`);
+  }
+
   async function onButton(interaction) {
+    if (interaction.customId.startsWith('role:')) return toggleRole(interaction);
     if (!voice) throw new Notice('The soundboard is switched off right now.');
     const files = listAudio(sounds);
     if (interaction.customId.startsWith('page:')) return interaction.update(soundPage(files, Number(interaction.customId.slice(5))));
@@ -85,10 +98,22 @@ export function createBot({ config, status, ask, voice, folder }) {
     }
   }
 
+  /** Discord's own "just joined" message is the signal, so the bot needs no access to the member list. */
+  async function welcome(message) {
+    const link = (name) => message.guild.channels.cache.find((channel) => plainName(channel) === name) ?? `#${name}`;
+    await message.channel.send(card({
+      image: 'new-member',
+      face: message.author.displayAvatarURL(),
+      body: `# Welcome, ${message.author}!\nStart in ${link('welcome')}, pick your projects in ${link('pick-your-projects')} and tell us what you like to build.`,
+      mentions: { users: [message.author.id] },
+    })).catch((error) => logError('Begrüßung', error));
+  }
+
   /** Answers messages that mention the bot in the chat thread or in #ask-the-bot. Discord sends their text without a privileged intent. */
   async function onMessage(message) {
+    if (message.guildId === config.guildId && message.type === MessageType.UserJoin) return welcome(message);
     const me = message.client.user.id;
-    const here = message.channelId === config.chatThreadId || message.channel.name === CHAT_CHANNEL;
+    const here = message.channelId === config.chatThreadId || plainName(message.channel) === CHAT_CHANNEL;
     if (!ask || !here || message.author.bot || message.webhookId || !message.mentions.users.has(me)) return;
     try {
       const question = message.content.replaceAll(`<@${me}>`, '').trim().slice(0, MAX_QUESTION).toWellFormed();

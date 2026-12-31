@@ -6,6 +6,7 @@ import { Client, Events, GatewayIntentBits } from 'discord.js';
 import { createAsk } from './src/ask.js';
 import { createBot } from './src/bot.js';
 import { pickGuild, readConfig } from './src/config.js';
+import { createFeed } from './src/feed.js';
 import { logError } from './src/rules.js';
 import { createStatus } from './src/status.js';
 import { createVoice } from './src/voice.js';
@@ -28,6 +29,9 @@ const ask = config.anthropicKey
   : undefined;
 const bot = createBot({ config, status: createStatus(), ask, voice, folder });
 
+const feed = createFeed();
+const FEED_MS = 5 * 60_000;
+
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildVoiceStates],
   allowedMentions: { parse: [], repliedUser: false }, // the bot never pings anyone
@@ -49,6 +53,8 @@ client.once(Events.ClientReady, async () => {
     await guild.commands.set(bot.commands);
     if (ask && config.chatThreadId && !(await client.channels.fetch(config.chatThreadId).catch(() => null)))
       console.warn('Hinweis: Den Thread aus CHAT_THREAD_ID sieht der Bot nicht. Bitte ID und Rechte prüfen.');
+    feed(guild);
+    setInterval(feed, FEED_MS, guild);
     console.log(`Der Bot läuft als ${client.user.tag}. Befehle: ${bot.commands.map((command) => `/${command.name}`).join(' ')}`);
   } catch (error) {
     logError('Start', error);

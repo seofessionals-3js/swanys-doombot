@@ -69,12 +69,31 @@ test('the chat thread answers only people who mention the bot there', async () =
     const post = async (value) => sent.push(value);
     await bot.onMessage({
       client: { user: { id: '42' } }, channelId: 't', author: { id: 'u', bot: false }, mentions: { users: new Map([['42', {}]]) },
-      content: '<@42> why?', reply: post, channel: { send: post, sendTyping: async () => {} }, ...fields,
+      content: '<@42> why?', reply: post, channel: { name: 'thread', send: post, sendTyping: async () => {} }, ...fields,
     });
     return sent;
   };
   assert.deepEqual(await send(), ['one', 't|u|why?']);
   assert.match((await send({ content: '<@42>' }))[0], /Mention me/);
-  assert.equal((await send({ channelId: 'x', channel: { name: 'ask-the-bot', send: async () => {}, sendTyping: async () => {} } }))[0], 'one');
+  assert.equal((await send({ channelId: 'x', channel: { name: '🤖┃ask-the-bot', send: async () => {}, sendTyping: async () => {} } }))[0], 'one');
   for (const ignored of [{ channelId: 'x' }, { author: { id: 'b', bot: true } }, { webhookId: '1' }, { mentions: { users: new Map() } }]) assert.deepEqual(await send(ignored), []);
+});
+
+test('role buttons only hand out notification roles', async () => {
+  const { bot } = setup();
+  const calls = [];
+  const roles = new Map([['1', { id: '1', name: '🔔 darkcomb' }], ['2', { id: '2', name: 'Mod' }]]);
+  const member = { roles: { cache: new Map(), add: async (role) => calls.push(role.id) } };
+  const press = (customId) => run(bot, 'button', { customId, member, guild: { roles: { cache: roles } } });
+  assert.match((await press('role:1')).at(-1)[1], /pinged for \*\*darkcomb/);
+  assert.match((await press('role:2'))[0][1], /gone/);
+  assert.deepEqual(calls, ['1']);
+});
+
+test('new members get a welcome card', async () => {
+  const { bot } = setup();
+  const sent = [];
+  await bot.onMessage({ guildId: 'g', type: 7, client: { user: { id: '42' } }, author: { id: 'n', toString: () => '<@n>', displayAvatarURL: () => 'https://a.example/n.png' }, guild: { channels: { cache: [] } }, channel: { send: async (value) => sent.push(value) } });
+  assert.match(JSON.stringify(sent[0].components), /Welcome, <@n>!/);
+  assert.deepEqual(sent[0].allowedMentions, { parse: [], users: ['n'] });
 });
